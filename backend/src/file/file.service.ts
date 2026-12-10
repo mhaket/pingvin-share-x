@@ -194,6 +194,14 @@ export class FileService {
     return await storageService.getZip(shareId);
   }
 
+  async isZipReady(shareId: string): Promise<boolean> {
+    const share = await this.prisma.share.findUnique({
+      where: { id: shareId },
+      select: { isZipReady: true },
+    });
+    return share?.isZipReady ?? false;
+  }
+
   async notifyRecipientDownload(
     shareId: string,
     fileName: string,
