@@ -34,6 +34,7 @@ import {
   getExpirationPreview,
 } from "../../../utils/date.util";
 import toast from "../../../utils/toast.util";
+import recentRecipients from "../../../utils/recentRecipients.util";
 import { Timespan } from "../../../types/timespan.type";
 import { generateShareId } from "../../../utils/share.util";
 import CustomUrlInput from "../../share/CustomUrlInput";
@@ -125,6 +126,7 @@ const CreateUploadModalBody = ({
 
   const [showNotSignedInAlert, setShowNotSignedInAlert] = useState(true);
   const [emailSearch, setEmailSearch] = useState("");
+  const [savedRecipients] = useState(() => recentRecipients.get());
 
   const validationSchema = yup.object().shape({
     link: yup
@@ -219,6 +221,8 @@ const CreateUploadModalBody = ({
         );
         return;
       }
+
+      recentRecipients.add(values.recipients);
 
       uploadCallback(
         {
@@ -383,7 +387,12 @@ const CreateUploadModalBody = ({
                 </Accordion.Control>
                 <Accordion.Panel>
                   <MultiSelect
-                    data={form.values.recipients}
+                    data={[
+                      ...form.values.recipients,
+                      ...savedRecipients.filter(
+                        (r) => !form.values.recipients.includes(r),
+                      ),
+                    ]}
                     placeholder={t("upload.modal.accordion.email.placeholder")}
                     searchable
                     creatable
