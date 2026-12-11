@@ -185,6 +185,9 @@ export class FileController {
     res.set({
       "Content-Type": "application/zip",
       "Content-Disposition": contentDisposition(`${shareId}.zip`),
+      // Ask nginx-based proxies not to buffer the download, so progress
+      // reaches the client directly instead of waiting in the proxy.
+      "X-Accel-Buffering": "no",
     });
 
     // When the size is known, only notify if exactly that many bytes were sent.
@@ -281,6 +284,12 @@ export class FileController {
 
     if (!isPassiveMedia) {
       headers["Content-Security-Policy"] = "sandbox";
+    }
+
+    if (isDownload) {
+      // Ask nginx-based proxies not to buffer the download, so progress
+      // reaches the client directly instead of waiting in the proxy.
+      headers["X-Accel-Buffering"] = "no";
     }
 
     res.set(headers);
