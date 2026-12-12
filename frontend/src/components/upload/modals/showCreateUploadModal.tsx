@@ -39,6 +39,11 @@ import { Timespan } from "../../../types/timespan.type";
 import { generateShareId } from "../../../utils/share.util";
 import CustomUrlInput from "../../share/CustomUrlInput";
 
+// Email addresses are matched case-insensitively, so "Person@Example.com"
+// and "person@example.com" are treated as the same recipient.
+const hasRecipient = (recipients: string[], email: string) =>
+  recipients.some((r) => r.toLowerCase() === email.toLowerCase());
+
 const showCreateUploadModal = (
   modals: ModalsContextProps,
   options: {
@@ -394,7 +399,7 @@ const CreateUploadModalBody = ({
                     data={[
                       ...form.values.recipients,
                       ...savedRecipients.filter(
-                        (r) => !form.values.recipients.includes(r),
+                        (r) => !hasRecipient(form.values.recipients, r),
                       ),
                     ]}
                     placeholder={t("upload.modal.accordion.email.placeholder")}
@@ -414,12 +419,16 @@ const CreateUploadModalBody = ({
                         return undefined;
                       }
                       form.setFieldError("recipients", null);
-                      const newRecipients = form.values.recipients.includes(
+                      // Already added with different capitalisation: don't
+                      // add it again (returning nothing stops MultiSelect too).
+                      if (hasRecipient(form.values.recipients, query)) {
+                        setEmailSearch("");
+                        return undefined;
+                      }
+                      form.setFieldValue("recipients", [
+                        ...form.values.recipients,
                         query,
-                      )
-                        ? form.values.recipients
-                        : [...form.values.recipients, query];
-                      form.setFieldValue("recipients", newRecipients);
+                      ]);
                       return query;
                     }}
                     {...form.getInputProps("recipients")}
@@ -432,7 +441,7 @@ const CreateUploadModalBody = ({
                         const inputValue = emailSearch.trim();
                         if (
                           inputValue.match(/^\S+@\S+\.\S+$/) &&
-                          !form.values.recipients.includes(inputValue)
+                          !hasRecipient(form.values.recipients, inputValue)
                         ) {
                           const newRecipients = [
                             ...form.values.recipients,
