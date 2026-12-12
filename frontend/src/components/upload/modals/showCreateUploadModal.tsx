@@ -410,6 +410,15 @@ const CreateUploadModalBody = ({
                     searchValue={emailSearch}
                     onSearchChange={setEmailSearch}
                     getCreateLabel={(query) => `+ ${query}`}
+                    // Don't offer "+ address" for an address that is already
+                    // selected or suggested with different capitalisation.
+                    shouldCreate={(query) =>
+                      !!query.trim() &&
+                      !hasRecipient(
+                        [...form.values.recipients, ...savedRecipients],
+                        query.trim(),
+                      )
+                    }
                     onCreate={(query) => {
                       if (!query.match(/^\S+@\S+\.\S+$/)) {
                         form.setFieldError(
