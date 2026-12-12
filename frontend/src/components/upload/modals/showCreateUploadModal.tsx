@@ -443,9 +443,14 @@ const CreateUploadModalBody = ({
                           inputValue.match(/^\S+@\S+\.\S+$/) &&
                           !hasRecipient(form.values.recipients, inputValue)
                         ) {
+                          // Use the saved spelling if the typed address is
+                          // already in the suggestions (case-insensitively).
+                          const saved = savedRecipients.find(
+                            (r) => r.toLowerCase() === inputValue.toLowerCase(),
+                          );
                           const newRecipients = [
                             ...form.values.recipients,
-                            inputValue,
+                            saved ?? inputValue,
                           ];
                           form.setFieldValue("recipients", newRecipients);
                         }
